@@ -1,0 +1,138 @@
+{
+  "title": "ORO \u2014 Exploitation et MLOps",
+  "uid": "oro-prediction",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Requ\u00eates / seconde",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "oro-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (rate(oro_http_requests_total[5m]))"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Latence P95 (s)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "oro-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95,sum by (le,route)(rate(oro_http_duration_seconds_bucket[5m])))"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "D\u00e9rive : features en alerte",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "oro-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "oro_drift_alerts"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Jobs par \u00e9tat",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "oro-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "oro_jobs"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Quarantaine",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "oro-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "oro_quarantine_total_items"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Disponibilit\u00e9 scrape",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "oro-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"oro\"}"
+        }
+      ]
+    }
+  ],
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  }
+}

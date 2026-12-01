@@ -1,0 +1,1026 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ORO Prediction API",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8082"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/health/live": {
+      "get": {
+        "summary": "Santé live",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "summary": "Santé ready",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/zones": {
+      "post": {
+        "summary": "Enregistrer zone",
+        "responses": {
+          "201": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "ingest:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "zone_id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "zone_id",
+                  "name"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/events": {
+      "post": {
+        "summary": "Ingérer les événements",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "ingest:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "events": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "event_id": {
+                          "type": "string"
+                        },
+                        "report_id": {
+                          "type": "string"
+                        },
+                        "incident_id": {
+                          "type": "string"
+                        },
+                        "zone_id": {
+                          "type": "string"
+                        },
+                        "schema_version": {
+                          "type": "string",
+                          "default": "1.0"
+                        },
+                        "revision": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATED",
+                            "REVOKED"
+                          ]
+                        },
+                        "occurred_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "validated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "latitude": {
+                          "type": "number",
+                          "minimum": -90,
+                          "maximum": 90
+                        },
+                        "longitude": {
+                          "type": "number",
+                          "minimum": -180,
+                          "maximum": 180
+                        }
+                      },
+                      "required": [
+                        "event_id",
+                        "report_id",
+                        "incident_id",
+                        "zone_id",
+                        "revision",
+                        "status",
+                        "occurred_at",
+                        "validated_at",
+                        "updated_at"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 500
+                  }
+                },
+                "required": [
+                  "events"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/coverage": {
+      "post": {
+        "summary": "Confirmer couverture",
+        "responses": {
+          "201": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "ingest:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "zone_id": {
+                    "type": "string"
+                  },
+                  "day": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "zone_id",
+                  "day"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/predictions": {
+      "post": {
+        "summary": "Calculer et persister une prévision",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "prediction:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "zone_id": {
+                    "type": "string"
+                  },
+                  "as_of": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "horizon_h": {
+                    "type": "integer",
+                    "enum": [
+                      24,
+                      72
+                    ],
+                    "default": 24
+                  }
+                },
+                "required": [
+                  "zone_id"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Lister predictions",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "prediction:read",
+        "parameters": [
+          {
+            "name": "zone_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "horizon_h",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                24,
+                72
+              ],
+              "default": 24
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/priorities": {
+      "get": {
+        "summary": "Lister priorities",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "prediction:read",
+        "parameters": [
+          {
+            "name": "zone_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "horizon_h",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                24,
+                72
+              ],
+              "default": 24
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/predictions/{id}": {
+      "get": {
+        "summary": "Lire prévision",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "prediction:read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/batch-runs": {
+      "post": {
+        "summary": "Créer batch",
+        "responses": {
+          "202": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "batch:write",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "as_of": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "horizon_h": {
+                    "type": "integer",
+                    "enum": [
+                      24,
+                      72
+                    ],
+                    "default": 24
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sync-runs": {
+      "post": {
+        "summary": "Créer job sync-runs",
+        "responses": {
+          "202": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "ingest:write"
+      }
+    },
+    "/api/v1/training-runs": {
+      "post": {
+        "summary": "Créer job training-runs",
+        "responses": {
+          "202": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "ml:train"
+      }
+    },
+    "/api/v1/drift-runs": {
+      "post": {
+        "summary": "Créer job drift-runs",
+        "responses": {
+          "202": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "ml:train"
+      }
+    },
+    "/api/v1/jobs/{id}": {
+      "get": {
+        "summary": "Statut job",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "batch:read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/batch-runs/{id}": {
+      "get": {
+        "summary": "Statut job",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "batch:read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/models": {
+      "get": {
+        "summary": "Lire models",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "ml:read"
+      }
+    },
+    "/api/v1/models/active": {
+      "get": {
+        "summary": "Lire models/active",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "ml:read"
+      }
+    },
+    "/api/v1/monitoring/drift": {
+      "get": {
+        "summary": "Lire monitoring/drift",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "ml:read"
+      }
+    },
+    "/api/v1/models/{version}/promotions": {
+      "post": {
+        "summary": "Promouvoir candidat",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "ml:promote",
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/models/rollback": {
+      "post": {
+        "summary": "Restaurer champion",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "ml:rollback",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit": {
+      "get": {
+        "summary": "Lire audit",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "audit:read"
+      }
+    },
+    "/metrics": {
+      "get": {
+        "summary": "Métriques Prometheus internes",
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Entrée invalide"
+          },
+          "401": {
+            "description": "Jeton invalide ou absent"
+          },
+          "403": {
+            "description": "Accès refusé"
+          },
+          "422": {
+            "description": "Données insuffisantes ou règle métier"
+          },
+          "503": {
+            "description": "Service indisponible"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-required-scope": "metrics:read"
+      }
+    }
+  }
+}

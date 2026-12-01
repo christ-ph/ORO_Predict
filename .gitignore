@@ -1,0 +1,58 @@
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.token
+secrets/
+
+# Environnements Python
+.venv/
+venv/
+env/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Tests et couverture
+.coverage
+htmlcov/
+tests.xml
+coverage.xml
+
+# Données et artefacts MLOps
+var/
+data/
+datasets/
+artifacts/
+models/
+checkpoints/
+mlruns/
+*.pkl
+*.joblib
+*.onnx
+*.pt
+*.pth
+*.sqlite*
+*.db
+model-result.json
+
+# Sauvegardes et journaux
+backups/
+*.bak
+*.log
+*.zip
+*.tar.gz
+
+# IDE
+.vscode/
+.idea/
+
+# Système
+.DS_Store
+Thumbs.db

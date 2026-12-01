@@ -1,0 +1,87 @@
+x-app: &app
+  build:
+    context: .
+    network: host
+  image: oro-prediction:local
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://oro:${POSTGRES_PASSWORD:?Run scripts/init_env.sh}@db:5432/oro
+    ARTIFACT_DIR: /app/var/artifacts
+  volumes:
+    - artifacts:/app/var/artifacts
+  depends_on:
+    db:
+      condition: service_healthy
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: oro
+      POSTGRES_USER: oro
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init_env.sh}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oro -d oro"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    restart: unless-stopped
+  api:
+    <<: *app
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8082/api/v1/health/live',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  worker:
+    <<: *app
+    command: ["python", "-m", "oro.cli", "worker"]
+    depends_on:
+      api:
+        condition: service_healthy
+  scheduler:
+    <<: *app
+    command: ["python", "-m", "oro.cli", "schedule"]
+    depends_on:
+      api:
+        condition: service_healthy
+  gateway:
+    image: nginx:1.28-alpine
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:${ORO_PORT:-8082}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [monitoring]
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./var/prometheus-token:/etc/prometheus/token:ro
+      - prometheusdata:/prometheus
+    ports: ["127.0.0.1:9091:9090"]
+    restart: unless-stopped
+  grafana:
+    image: grafana/grafana:12.1.1
+    profiles: [monitoring]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Run scripts/init_env.sh}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafanadata:/var/lib/grafana
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [prometheus]
+    restart: unless-stopped
+volumes:
+  dbdata:
+  artifacts:
+  prometheusdata:
+  grafanadata:

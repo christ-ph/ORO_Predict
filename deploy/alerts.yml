@@ -1,0 +1,23 @@
+groups:
+  - name: oro
+    rules:
+      - alert: OroUnavailable
+        expr: up{job="oro"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "API ou authentification monitoring indisponible"}
+      - alert: OroDataDrift
+        expr: oro_drift_alerts > 0
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Dérive des features détectée"}
+      - alert: OroLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(oro_http_duration_seconds_bucket{route="/api/v1/predictions"}[5m]))) > 0.5
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "P95 supérieur à 500 ms"}
+      - alert: OroErrors
+        expr: sum(rate(oro_http_requests_total{status=~"5..",route!~"/api/v1/health/.*|/metrics"}[5m])) / clamp_min(sum(rate(oro_http_requests_total{route!~"/api/v1/health/.*|/metrics"}[5m])), 0.001) > 0.005
+        for: 5m
+        labels: {severity: critical}
+        annotations: {summary: "Taux 5xx au-dessus de 0,5 %"}
